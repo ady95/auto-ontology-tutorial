@@ -1,0 +1,33 @@
+# 비밀 정보
+.env
+.env.*
+!*.env.example
+*.pem
+*.key
+
+# 공식 저장소 클론 위치
+vendor/
+
+# 실행 산출물
+output/
+outputs/
+results/
+*.log
+
+# 데이터 파일 (스크립트로 내려받아 재현)
+data/
+*.bak
+*.sqlite
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# 편집기·OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

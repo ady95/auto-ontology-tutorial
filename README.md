@@ -1,0 +1,48 @@
+# NVIDIA Auto Ontology 따라하기 — 예제 코드
+
+위키독스 도서 「NVIDIA Auto Ontology 따라하기 — 기존 온톨로지 기술과의 비교부터 실제 기업 DB 기반 AI 데이터 분석·정확도 검증까지」의 예제 코드 저장소입니다.
+
+- 책: https://wikidocs.net/book/22315
+
+## 기준 버전
+
+실습은 아래 커밋에 고정해 진행합니다. 다른 커밋에서는 설정 항목과 결과가 달라질 수 있습니다.
+
+| 저장소 | 커밋 | 날짜 |
+|---|---|---|
+| [NVIDIA/auto-ontology](https://github.com/NVIDIA/auto-ontology) | `c96048c4aefd7a9355647fec2c2518b1d436a536` | 2026-11-23 |
+| [NVIDIA/auto-ontology-eval](https://github.com/NVIDIA/auto-ontology-eval) | `e727e4d6e1e198355099de4803590bb3681793a4` | 2026-11-18 |
+
+## 준비물
+
+- Docker, Docker Compose
+- [uv](https://docs.astral.sh/uv/) (Python 3.12 이상을 자동으로 받아 씁니다)
+- NVIDIA API 키 (https://build.nvidia.com 에서 발급, `nvapi-`로 시작)
+- NVIDIA GPU는 필요하지 않습니다
+
+## 빠른 시작
+
+```bash
+# 1. 기준 커밋으로 공식 저장소 받기 (./vendor 아래에 클론)
+bash scripts/clone_pinned.sh
+
+# 2. 설정 파일 만들기 — NVIDIA API 키와 비밀번호를 채웁니다
+cp env/auto-ontology.env.example vendor/auto-ontology/.env
+```
+
+이후 단계는 책의 4장(개발환경 구축)부터 따라 합니다.
+
+## 폴더 구성
+
+| 폴더 | 내용 | 관련 장 |
+|---|---|---|
+| `scripts/` | 공식 저장소 클론, 데이터 적재 등 공용 스크립트 | 4장 |
+| `env/` | 설정 파일 예시 (실제 키는 넣지 않습니다) | 4장 |
+| `vendor/` | 공식 저장소 클론 위치 (git 추적 제외) | — |
+
+장별 실습 폴더(`ch05_chinook/`, `ch06_wwi/`, `ch08_text2sql/` …)는 집필 진행에 따라 추가됩니다.
+
+## 주의
+
+- `.env` 파일과 API 키는 절대 커밋하지 마세요. `.gitignore`에 등록돼 있습니다.
+- 실제 기업 데이터로 실습할 때는 비식별화, 읽기 전용 계정, 외부 LLM 전송 범위를 먼저 점검하세요.
