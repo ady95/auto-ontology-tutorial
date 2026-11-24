@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Quantity sold per stock item",
+    "term": "Order Line",
+    "description": "Business definition of 'sold', 'items sold', 'quantity sold', 'best sellers' and 'biggest consumer': sales volume is counted on customer order lines (sales.orderlines.quantity), not on invoice lines. Join sales.orders for the customer and order date, and warehouse.stockitems for item name, brand and supplier.",
+    "sql": "SELECT si.stockitemname, SUM(ol.quantity) AS total_quantity_sold FROM sales.orderlines ol JOIN warehouse.stockitems si ON ol.stockitemid = si.stockitemid GROUP BY si.stockitemname"
+  },
+  {
+    "name": "Customers with backorders",
+    "term": "Order",
+    "description": "A 'backorder' is an order flagged sales.orders.isundersupplybackordered = true (accepted while stock was under supply). Count customers with backorders as distinct customerid over those orders. Do not use backorderorderid.",
+    "sql": "SELECT COUNT(DISTINCT customerid) AS customers_with_backorders FROM sales.orders WHERE isundersupplybackordered = true"
+  },
+  {
+    "name": "Order value",
+    "term": "Order",
+    "description": "The value of an order is SUM(quantity * unitprice) over its sales.orderlines. Average order value is the average of that per-order sum.",
+    "sql": "SELECT o.orderid, SUM(ol.quantity * ol.unitprice) AS order_value FROM sales.orders o JOIN sales.orderlines ol ON ol.orderid = o.orderid GROUP BY o.orderid"
+  },
+  {
+    "name": "Sale transactions per month",
+    "term": "Invoice",
+    "description": "A 'sale transaction' is one invoice in sales.invoices. Count sale transactions by invoicedate (year and month).",
+    "sql": "SELECT EXTRACT(YEAR FROM invoicedate)::int AS year, EXTRACT(MONTH FROM invoicedate)::int AS month, COUNT(invoiceid) AS transaction_count FROM sales.invoices GROUP BY EXTRACT(YEAR FROM invoicedate), EXTRACT(MONTH FROM invoicedate)"
+  },
+  {
+    "name": "Customer transaction amount including tax",
+    "term": "Customer Transaction",
+    "description": "Reporting convention for customer transactions: 'amount including tax' = transactionamount + taxamount on sales.customertransactions. Report customers by customername from sales.customers.",
+    "sql": "SELECT c.customername, AVG(ct.transactionamount + ct.taxamount) AS avg_amount_including_tax FROM sales.customertransactions ct JOIN sales.customers c ON ct.customerid = c.customerid GROUP BY c.customername"
+  },
+  {
+    "name": "Delivery delay by city",
+    "term": "Order",
+    "description": "Delivery delay in days = pickingcompletedwhen::date - orderdate::date on sales.orders, for orders whose picking completed after the order date. The customer's city is sales.customers.deliverycityid -> application.cities.",
+    "sql": "SELECT ci.cityname, AVG(o.pickingcompletedwhen::date - o.orderdate::date) AS avg_delay_days FROM sales.orders o JOIN sales.customers c ON o.customerid = c.customerid JOIN application.cities ci ON c.deliverycityid = ci.cityid WHERE o.pickingcompletedwhen > o.orderdate GROUP BY ci.cityname"
+  },
+  {
+    "name": "Customer geography by country",
+    "term": "Country",
+    "description": "The geographical areas the company targets are the countries of its customers, located by the customer's postal city: sales.customers.postalcityid -> application.cities -> application.stateprovinces -> application.countries.",
+    "sql": "SELECT co.countryname, COUNT(cu.customerid) AS customer_count FROM application.countries co JOIN application.stateprovinces sp ON co.countryid = sp.countryid JOIN application.cities ci ON sp.stateprovinceid = ci.stateprovinceid JOIN sales.customers cu ON ci.cityid = cu.postalcityid GROUP BY co.countryname"
+  },
+  {
+    "name": "Stock item search terms",
+    "term": "Stock Item",
+    "description": "The search terms stock items are found by are stored in warehouse.stockitems.searchdetails (not in tags).",
+    "sql": "SELECT searchdetails, COUNT(*) AS search_count FROM warehouse.stockitems GROUP BY searchdetails"
+  },
+  {
+    "name": "Suppliers per city",
+    "term": "Supplier",
+    "description": "A supplier's city is purchasing.suppliers.deliverycityid -> application.cities.cityid. Use the purchasing.suppliers base table, not the website.suppliers view.",
+    "sql": "SELECT ci.cityname, COUNT(s.supplierid) AS supplier_count FROM application.cities ci JOIN purchasing.suppliers s ON ci.cityid = s.deliverycityid GROUP BY ci.cityname"
+  },
+  {
+    "name": "Supplier purchase total",
+    "term": "Purchase Order Line",
+    "description": "The amount purchased from a supplier = SUM(expectedunitpriceperouter * receivedouters) over purchasing.purchaseorderlines, joined to purchasing.purchaseorders for orderdate and supplierid.",
+    "sql": "SELECT s.suppliername, SUM(pol.expectedunitpriceperouter * pol.receivedouters) AS total_purchased FROM purchasing.purchaseorders po JOIN purchasing.suppliers s ON po.supplierid = s.supplierid JOIN purchasing.purchaseorderlines pol ON po.purchaseorderid = pol.purchaseorderid GROUP BY s.suppliername"
+  },
+  {
+    "name": "Cold room temperature readings",
+    "term": "Cold Room Temperature",
+    "description": "Tables ending in _archive (for example warehouse.coldroomtemperatures_archive) hold historical row versions. Recorded cold room temperatures come from the current table warehouse.coldroomtemperatures unless history is explicitly requested.",
+    "sql": "SELECT coldroomtemperatureid, recordedwhen, temperature FROM warehouse.coldroomtemperatures"
+  }
+]
