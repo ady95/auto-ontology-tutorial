@@ -36,11 +36,13 @@ cp env/auto-ontology.env.example vendor/auto-ontology/.env
 
 | 폴더 | 내용 | 관련 장 |
 |---|---|---|
-| `scripts/` | 공식 저장소 클론, 데이터 적재 등 공용 스크립트 | 4장 |
+| `scripts/` | 공식 저장소 클론(`clone_pinned.sh`), Chinook 적재(`load_chinook.sh`), 질문 보내기(`ask.py`) | 4·5장 |
 | `env/` | 설정 파일 예시 (실제 키는 넣지 않습니다) | 4장 |
+| `experiments/ch05/` | Chinook 첫 자연어 질의 10문항과 기준 SQL, 일괄 실행·비교 스크립트 | 5장 |
+| `experiments/a4/` | 업무 정의 추가 실험(A4) 자료 | 7·9장 |
 | `vendor/` | 공식 저장소 클론 위치 (git 추적 제외) | — |
 
-장별 실습 폴더(`ch05_chinook/`, `ch06_wwi/`, `ch08_text2sql/` …)는 집필 진행에 따라 추가됩니다.
+나머지 장의 실습 폴더는 집필 진행에 따라 추가됩니다.
 
 ## 주의
 

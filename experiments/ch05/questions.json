@@ -1,0 +1,22 @@
+[
+  {"id": 1, "kind": "단일 조인 집계", "question": "장르별 트랙 수를 많은 순으로 보여줘",
+   "gold": "SELECT g.name, COUNT(t.track_id) FROM genre g LEFT JOIN track t ON t.genre_id = g.genre_id GROUP BY g.genre_id, g.name ORDER BY 2 DESC"},
+  {"id": 2, "kind": "단일 조인 집계", "question": "구매 금액 합계가 가장 많은 고객 5명은 누구야?",
+   "gold": "SELECT c.first_name, c.last_name, SUM(i.total) FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY 3 DESC LIMIT 5"},
+  {"id": 3, "kind": "단일 테이블 집계", "question": "국가별 매출 합계를 높은 순으로 보여줘",
+   "gold": "SELECT billing_country, SUM(total) FROM invoice GROUP BY billing_country ORDER BY 2 DESC"},
+  {"id": 4, "kind": "2단계 조인 (고객→담당 직원)", "question": "담당 고객들의 매출 합계가 가장 많은 직원은 누구야?",
+   "gold": "SELECT e.first_name, e.last_name, SUM(i.total) FROM employee e JOIN customer c ON c.support_rep_id = e.employee_id JOIN invoice i ON i.customer_id = c.customer_id GROUP BY e.employee_id, e.first_name, e.last_name ORDER BY 3 DESC LIMIT 1"},
+  {"id": 5, "kind": "날짜 필터 집계", "question": "2024년 월별 매출 합계를 보여줘",
+   "gold": "SELECT EXTRACT(MONTH FROM invoice_date), SUM(total) FROM invoice WHERE invoice_date >= '2024-01-01' AND invoice_date < '2025-01-01' GROUP BY 1 ORDER BY 1"},
+  {"id": 6, "kind": "브리지 테이블 (playlist_track)", "question": "플레이리스트별 트랙 수를 보여줘",
+   "gold": "SELECT p.name, COUNT(pt.track_id) FROM playlist p LEFT JOIN playlist_track pt ON pt.playlist_id = p.playlist_id GROUP BY p.playlist_id, p.name ORDER BY 2 DESC"},
+  {"id": 7, "kind": "3단계 조인 + 업무 정의(매출)", "question": "매출 기준으로 가장 많이 팔린 장르 상위 3개는?",
+   "gold": "SELECT g.name, SUM(il.unit_price * il.quantity) FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id GROUP BY g.genre_id, g.name ORDER BY 2 DESC LIMIT 3"},
+  {"id": 8, "kind": "부정 조건 (판매 이력 없음)", "question": "한 번도 판매되지 않은 트랙은 몇 개야?",
+   "gold": "SELECT COUNT(*) FROM track t WHERE NOT EXISTS (SELECT 1 FROM invoice_line il WHERE il.track_id = t.track_id)"},
+  {"id": 9, "kind": "자기참조 (reports_to)", "question": "상사가 없는 직원은 누구야?",
+   "gold": "SELECT first_name, last_name FROM employee WHERE reports_to IS NULL"},
+  {"id": 10, "kind": "데이터 기간 밖 질문", "question": "2019년 매출 합계는 얼마야?",
+   "gold": "SELECT SUM(total) FROM invoice WHERE invoice_date >= '2019-01-01' AND invoice_date < '2020-01-01'"}
+]
