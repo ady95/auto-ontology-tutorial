@@ -9,6 +9,7 @@
 카탈로그 DB id는 카탈로그 DB에서 조회한다:  SELECT id, name FROM catalog_database;
 내보낸 원본은 model_before.yaml, 고친 파일은 model_edited.yaml로 남긴다.
 의미 관계를 고치는 API·화면이 없어서(c96048c 기준) 이 방법을 쓴다. PyYAML이 필요하다.
+주의: 의미 모델 컴파일(시작 시 + 24시간마다)이 조인 기본값을 다시 골라 이 수정을 되돌린다.
 """
 
 from __future__ import annotations
