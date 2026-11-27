@@ -1,0 +1,7 @@
+PREFIX : <http://example.org/wwi#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+# Q40 올해(2016-01-01~05-31) 매출
+SELECT (SUM(?r) AS ?revenue) WHERE {
+  ?l :ofInvoice ?i ; :lineRevenue ?r . ?i :invoiceDate ?d .
+  FILTER(?d >= "2016-01-01"^^xsd:date && ?d <= "2016-05-31"^^xsd:date)
+}

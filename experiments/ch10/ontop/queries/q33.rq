@@ -1,0 +1,7 @@
+PREFIX : <http://example.org/wwi#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+# Q33 2014년 신규 고객 수
+SELECT (COUNT(?c) AS ?n) WHERE {
+  ?c :firstInvoiceDate ?f .
+  FILTER(?f >= "2014-01-01"^^xsd:date && ?f < "2015-01-01"^^xsd:date)
+}

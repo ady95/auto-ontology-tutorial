@@ -1,0 +1,12 @@
+wwi:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('WWI_HOST', 'localhost') }}"
+      port: "{{ env_var('WWI_PORT', '5432') | int }}"
+      user: postgres
+      password: "{{ env_var('WWI_PASSWORD') }}"
+      dbname: wideworldimporters
+      schema: mf          # dbt가 뷰를 만드는 스키마. 실습 뒤 DROP SCHEMA mf CASCADE
+      threads: 4

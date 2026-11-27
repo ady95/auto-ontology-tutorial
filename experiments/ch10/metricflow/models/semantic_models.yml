@@ -1,0 +1,71 @@
+semantic_models:
+  - name: invoice_lines
+    model: ref('fct_invoice_lines')
+    defaults:
+      agg_time_dimension: invoice_date
+    entities:
+      - name: invoice_line
+        type: primary
+        expr: invoice_line_id
+      - name: customer            # 보고용 고객 = 청구 고객
+        type: foreign
+        expr: bill_to_customer_id
+    dimensions:
+      - name: invoice_date
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: revenue             # 매출 = 수량 × 단가 (세전)
+        expr: quantity * unitprice
+        agg: sum
+
+  - name: customers
+    model: ref('dim_customers')
+    entities:
+      - name: customer
+        type: primary
+        expr: customer_id
+    dimensions:
+      - name: customer_name
+        type: categorical
+      - name: customer_type       # 체인 = 구매 그룹 소속
+        type: categorical
+
+  - name: customer_first_invoice
+    model: ref('customer_first_invoice')
+    primary_entity: first_invoice      # 한 행 = 청구 고객 한 명의 첫 송장
+    defaults:
+      agg_time_dimension: first_invoice_date
+    entities:
+      - name: customer
+        type: foreign
+        expr: customer_id
+    dimensions:
+      - name: first_invoice_date
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: new_customers
+        expr: customer_id
+        agg: count_distinct
+
+  - name: customer_transactions
+    model: ref('fct_customer_transactions')
+    defaults:
+      agg_time_dimension: transaction_date
+    entities:
+      - name: customer_transaction
+        type: primary
+        expr: customer_transaction_id
+    dimensions:
+      - name: transaction_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: is_finalized
+        type: categorical
+    measures:
+      - name: outstanding_balance
+        agg: sum

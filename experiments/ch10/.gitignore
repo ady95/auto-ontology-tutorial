@@ -1,0 +1,6 @@
+out/
+.venv-mf/
+metricflow/target/
+metricflow/logs/
+ontop/jdbc/
+ontop/wwi.properties

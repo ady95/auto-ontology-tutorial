@@ -1,0 +1,6 @@
+PREFIX : <http://example.org/wwi#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+# Q41 회계연도 2015 매출
+SELECT (SUM(?r) AS ?revenue) WHERE {
+  ?l :ofInvoice ?i ; :lineRevenue ?r . ?i :fiscalYear 2015 .
+}

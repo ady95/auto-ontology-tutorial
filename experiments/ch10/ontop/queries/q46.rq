@@ -1,0 +1,6 @@
+PREFIX : <http://example.org/wwi#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+# Q46 미수금 합계
+SELECT (SUM(?b) AS ?receivables) WHERE {
+  ?t :outstandingBalance ?b ; :isFinalized false .
+}

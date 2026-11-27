@@ -1,0 +1,7 @@
+PREFIX : <http://example.org/wwi#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+# Q32 2015년 매출 상위 5 고객 (청구 고객 기준)
+SELECT ?name (SUM(?r) AS ?revenue) WHERE {
+  ?l :ofInvoice ?i ; :lineRevenue ?r . ?i :invoiceDate ?d ; :billedTo ?c . ?c :customerName ?name .
+  FILTER(?d >= "2015-01-01"^^xsd:date && ?d < "2016-01-01"^^xsd:date)
+} GROUP BY ?name ORDER BY DESC(?revenue) LIMIT 5

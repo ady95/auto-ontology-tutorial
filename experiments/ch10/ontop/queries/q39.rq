@@ -1,0 +1,7 @@
+PREFIX : <http://example.org/wwi#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+# Q39 2015년 체인·독립 고객 매출
+SELECT ?type (SUM(?r) AS ?revenue) WHERE {
+  ?l :ofInvoice ?i ; :lineRevenue ?r . ?i :invoiceDate ?d ; :billedTo ?c . ?c :customerType ?type .
+  FILTER(?d >= "2015-01-01"^^xsd:date && ?d < "2016-01-01"^^xsd:date)
+} GROUP BY ?type

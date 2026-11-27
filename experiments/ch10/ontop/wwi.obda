@@ -1,0 +1,34 @@
+[PrefixDeclaration]
+:		http://example.org/wwi#
+xsd:		http://www.w3.org/2001/XMLSchema#
+
+[MappingDeclaration] @collection [[
+mappingId	customer
+target		:customer/{customerid} a :Customer ; :customerName {customername}^^xsd:string ; :customerType {customer_type}^^xsd:string .
+source		SELECT customerid, customername,
+		       CASE WHEN buyinggroupid IS NOT NULL THEN 'Chain' ELSE 'Independent' END AS customer_type
+		FROM sales.customers
+
+mappingId	new-customer
+target		:customer/{billtocustomerid} :firstInvoiceDate {first_invoice_date}^^xsd:date .
+source		SELECT billtocustomerid, MIN(invoicedate) AS first_invoice_date
+		FROM sales.invoices GROUP BY billtocustomerid
+
+mappingId	invoice
+target		:invoice/{invoiceid} a :Invoice ; :invoiceDate {invoicedate}^^xsd:date ; :fiscalYear {fiscal_year}^^xsd:integer ; :billedTo :customer/{billtocustomerid} .
+source		SELECT invoiceid, invoicedate, billtocustomerid,
+		       CAST(CASE WHEN EXTRACT(MONTH FROM invoicedate) >= 11
+		                 THEN EXTRACT(YEAR FROM invoicedate) + 1
+		                 ELSE EXTRACT(YEAR FROM invoicedate) END AS integer) AS fiscal_year
+		FROM sales.invoices
+
+mappingId	invoice-line
+target		:invoiceline/{invoicelineid} a :InvoiceLine ; :ofInvoice :invoice/{invoiceid} ; :lineRevenue {line_revenue}^^xsd:decimal .
+source		SELECT invoicelineid, invoiceid, quantity * unitprice AS line_revenue
+		FROM sales.invoicelines
+
+mappingId	customer-transaction
+target		:customertransaction/{customertransactionid} a :CustomerTransaction ; :outstandingBalance {outstandingbalance}^^xsd:decimal ; :isFinalized {isfinalized}^^xsd:boolean .
+source		SELECT customertransactionid, outstandingbalance, isfinalized
+		FROM sales.customertransactions
+]]

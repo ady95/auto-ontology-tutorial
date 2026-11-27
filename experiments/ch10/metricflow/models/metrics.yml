@@ -1,0 +1,17 @@
+metrics:
+  - name: revenue
+    label: Revenue
+    type: simple
+    type_params:
+      measure: revenue
+  - name: new_customers
+    label: New customers
+    type: simple
+    type_params:
+      measure: new_customers
+  - name: outstanding_receivables
+    label: Outstanding receivables
+    type: simple
+    type_params:
+      measure: outstanding_balance
+    filter: "{{ Dimension('customer_transaction__is_finalized') }} = false"

@@ -1,0 +1,7 @@
+name: wwi_metrics
+version: "1.0"
+profile: wwi
+model-paths: ["models"]
+models:
+  wwi_metrics:
+    +materialized: view

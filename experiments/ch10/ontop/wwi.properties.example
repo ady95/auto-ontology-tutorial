@@ -1,0 +1,4 @@
+jdbc.url=jdbc:postgresql://localhost:5432/wideworldimporters
+jdbc.user=postgres
+jdbc.password=<비밀번호>
+jdbc.driver=org.postgresql.Driver

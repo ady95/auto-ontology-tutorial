@@ -1,0 +1,29 @@
+@prefix :     <http://example.org/wwi#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# 10-1: WWI 판매·미수금 영역의 작은 온톨로지 (클래스 4, 속성 10)
+<http://example.org/wwi> a owl:Ontology .
+
+:Customer            a owl:Class ; rdfs:label "Customer" .
+:Invoice             a owl:Class ; rdfs:label "Invoice" .
+:InvoiceLine         a owl:Class ; rdfs:label "Invoice line" .
+:CustomerTransaction a owl:Class ; rdfs:label "Customer transaction" .
+
+:billedTo     a owl:ObjectProperty ; rdfs:domain :Invoice ; rdfs:range :Customer ;
+              rdfs:comment "Reporting customer: the bill-to customer of the invoice." .
+:ofInvoice    a owl:ObjectProperty ; rdfs:domain :InvoiceLine ; rdfs:range :Invoice .
+
+:customerName     a owl:DatatypeProperty ; rdfs:domain :Customer .
+:customerType     a owl:DatatypeProperty ; rdfs:domain :Customer ;
+                  rdfs:comment "'Chain' if the customer belongs to a buying group, else 'Independent'." .
+:firstInvoiceDate a owl:DatatypeProperty ; rdfs:domain :Customer ;
+                  rdfs:comment "First invoice date as a bill-to customer (defines new customers)." .
+:invoiceDate      a owl:DatatypeProperty ; rdfs:domain :Invoice .
+:fiscalYear       a owl:DatatypeProperty ; rdfs:domain :Invoice ;
+                  rdfs:comment "Fiscal year runs Nov 1 - Oct 31 and is named by the year it ends." .
+:lineRevenue      a owl:DatatypeProperty ; rdfs:domain :InvoiceLine ;
+                  rdfs:comment "Revenue = quantity * unitprice (excluding tax)." .
+:outstandingBalance a owl:DatatypeProperty ; rdfs:domain :CustomerTransaction .
+:isFinalized        a owl:DatatypeProperty ; rdfs:domain :CustomerTransaction .
