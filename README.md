@@ -44,6 +44,7 @@ cp env/auto-ontology.env.example vendor/auto-ontology/.env
 | `experiments/ch10/` | Ontop 매핑·SPARQL, dbt MetricFlow 지표 선언, 정답 대조와 변경 시나리오(매출 = 세금 포함) | 10장 |
 | `experiments/ch12/` | 가상 렌탈 회사 DB 생성기(약어 컬럼·한글 주석·FK 미선언·공통코드), 한국어 업무 질문 50개, 업무 정의 16개 | 12장 |
 | `experiments/ch13/` | 가상 업무 문서 3종(정의 충돌 6건), 문서에서 정의 추출, 추출 정의를 지표 정의로 결합(B3)·전문가 수정(B3E) | 13장 |
+| `experiments/ch14/` | MCP 서버 연결(헤드리스 OAuth, 도구 호출, 응답 채점), 에이전트 SQL 쓰기 차단 시험 | 14장 |
 | `experiments/a4/` | 업무 정의 추가 실험(A4) 자료 | 7·9장 |
 | `vendor/` | 공식 저장소 클론 위치 (git 추적 제외) | — |
 
