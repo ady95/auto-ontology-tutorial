@@ -39,6 +39,7 @@ cp env/auto-ontology.env.example vendor/auto-ontology/.env
 | `scripts/` | 공식 저장소 클론(`clone_pinned.sh`), Chinook 적재(`load_chinook.sh`), 질문 보내기(`ask.py`) | 4·5장 |
 | `env/` | 설정 파일 예시 (실제 키는 넣지 않습니다) | 4장 |
 | `experiments/ch05/` | Chinook 첫 자연어 질의 10문항과 기준 SQL, 일괄 실행·비교 스크립트 | 5장 |
+| `experiments/ch07/` | 관계 사용 여부 수정(모델 내보내기·가져오기), 업무 정의 16개의 지표 정의(SqlAttribute) 추가·인증 스크립트 | 7장 |
 | `experiments/ch08/` | 통제 실험(A0 스키마·A1 업무 정의·A2 온톨로지 맥락) 질문 60개·정답 SQL·업무 정의·실행·채점 스크립트 | 8장 |
 | `experiments/a4/` | 업무 정의 추가 실험(A4) 자료 | 7·9장 |
 | `vendor/` | 공식 저장소 클론 위치 (git 추적 제외) | — |
