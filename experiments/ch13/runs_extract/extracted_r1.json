@@ -1,0 +1,507 @@
+{
+ "latency_s": 92.4,
+ "usage": {
+  "completion_tokens": 4897,
+  "prompt_tokens": 6159,
+  "total_tokens": 11056,
+  "completion_tokens_details": {
+   "accepted_prediction_tokens": null,
+   "audio_tokens": null,
+   "reasoning_tokens": 0,
+   "rejected_prediction_tokens": null
+  },
+  "prompt_tokens_details": {
+   "audio_tokens": null,
+   "cached_tokens": 0
+  }
+ },
+ "prompt_chars": 15261,
+ "definitions": [
+  {
+   "name": "법인 고객",
+   "term": "Customer (krrental.rntl.tb_cust)",
+   "description": "고객 유형이 법인인 고객이다. 고객 수로 집계할 때는 기준일인 2025년 12월 31일까지 설치된 계약이 1건 이상인 고객만 고객번호별로 센다.",
+   "sql": "SELECT count(*) AS corporate_customers FROM rntl.tb_cust c WHERE c.cust_tp_cd = '02' AND EXISTS (SELECT 1 FROM rntl.tb_cntr t WHERE t.cust_no = c.cust_no AND t.inst_dt <= DATE '2025-12-31');",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제5조",
+    "02_영업실적_관리지침.md 2.5"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 고객 유형 및 고객 수 집계 기준을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "515"
+    ]
+   ]
+  },
+  {
+   "name": "고객 수",
+   "term": "Customer (krrental.rntl.tb_cust)",
+   "description": "기준일까지 설치된 계약이 1건 이상 있는 고객을 고객번호별로 한 번 센다. 상담이나 등록만 하고 설치된 계약이 없는 가망 고객은 제외한다. 계약의 현재 상태는 제한하지 않는다.",
+   "sql": "SELECT count(*) AS customers FROM rntl.tb_cust c WHERE EXISTS (SELECT 1 FROM rntl.tb_cntr t WHERE t.cust_no = c.cust_no AND t.inst_dt <= DATE '2025-12-31');",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제4조",
+    "01_렌탈사업_업무규정.md 제5조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 설치계약 기준을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "4504"
+    ]
+   ]
+  },
+  {
+   "name": "가망 고객",
+   "term": "Customer (krrental.rntl.tb_cust)",
+   "description": "기준일까지 등록되었거나 상담한 고객 중 기준일까지 설치된 계약이 없는 고객이다. 고객번호가 없는 상담은 고객을 식별할 수 없어 제외한다.",
+   "sql": "WITH candidates AS (SELECT cust_no FROM rntl.tb_cust WHERE reg_dt <= DATE '2025-12-31' UNION SELECT cust_no FROM rntl.tb_cnsl WHERE cnsl_dtm < TIMESTAMP '2026-01-01' AND cust_no IS NOT NULL) SELECT count(*) AS prospects FROM candidates c WHERE NOT EXISTS (SELECT 1 FROM rntl.tb_cntr t WHERE t.cust_no = c.cust_no AND t.inst_dt <= DATE '2025-12-31');",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제5조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 상담·등록 및 설치 여부 기준을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "496"
+    ]
+   ]
+  },
+  {
+   "name": "신규 고객",
+   "term": "Customer (krrental.rntl.tb_cust)",
+   "description": "고객별 모든 계약의 설치일 중 가장 이른 설치일이 2025년에 속하는 고객을 한 번 센다. 설치일이 없는 계약은 제외하며 등록일과 계약일은 사용하지 않는다.",
+   "sql": "SELECT count(*) AS new_customers FROM (SELECT cust_no, min(inst_dt) AS first_inst_dt FROM rntl.tb_cntr WHERE cust_no IS NOT NULL AND inst_dt IS NOT NULL GROUP BY cust_no) x WHERE first_inst_dt >= DATE '2025-01-01' AND first_inst_dt < DATE '2026-01-01';",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제3조",
+    "01_렌탈사업_업무규정.md 제6조",
+    "02_영업실적_관리지침.md 2.1"
+   ],
+   "conflict": {
+    "exists": true,
+    "alternatives": [
+     "첫 렌탈 계약 체결일이 기간에 속하면 설치 여부와 관계없이 신규 고객으로 본다."
+    ],
+    "chosen_because": "업무규정 제3조에 따라 지침보다 우선하는 첫 설치일 기준을 사용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "927"
+    ]
+   ]
+  },
+  {
+   "name": "유효 계약",
+   "term": "Contract",
+   "description": "기준일까지 설치되었고 계약 상태가 정상 또는 일시정지인 계약 수다. 상태 이력표가 없으므로 저장된 현재 상태를 기준일 상태의 근사치로 사용한다.",
+   "sql": "SELECT count(*) AS valid_contracts FROM rntl.tb_cntr WHERE inst_dt <= DATE '2025-12-31' AND cntr_st_cd IN ('10', '20');",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제4조",
+    "01_렌탈사업_업무규정.md 제9조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 설치 및 상태 기준을 적용한다. 과거 상태 이력은 스키마에 없다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "5507"
+    ]
+   ]
+  },
+  {
+   "name": "해지 건수",
+   "term": "Contract",
+   "description": "현재 상태가 해지이고 해지일이 2025년에 속하는 계약 수다. 만료와 취소 상태는 포함하지 않는다. 상태 이력이 없어 저장된 현재 상태를 사용한다.",
+   "sql": "SELECT count(*) AS cancellations FROM rntl.tb_cntr WHERE cntr_st_cd = '30' AND cncl_dt >= DATE '2025-01-01' AND cncl_dt < DATE '2026-01-01';",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제10조",
+    "02_영업실적_관리지침.md 2.4"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 해지 상태와 해지일 기준을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "333"
+    ]
+   ]
+  },
+  {
+   "name": "중도 해지 건수",
+   "term": "Contract",
+   "description": "해지 상태이고 해지일이 2025년에 속하며 해지일이 의무사용 종료일 이전이거나 같은 계약 수다.",
+   "sql": "SELECT count(*) AS early_cancellations FROM rntl.tb_cntr WHERE cntr_st_cd = '30' AND cncl_dt >= DATE '2025-01-01' AND cncl_dt < DATE '2026-01-01' AND cncl_dt <= oblg_end_dt;",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제10조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 해지일과 의무사용 종료일 비교 기준을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "258"
+    ]
+   ]
+  },
+  {
+   "name": "중도 해지 위약금",
+   "term": "Contract",
+   "description": "중도 해지 시 잔여 개월 수에 계약 월 렌탈료의 10%를 곱하며 부가세는 없다. 문서는 잔여 개월 수의 산정과 반올림 방법을 정하지 않아 정확한 계산액은 스키마만으로 확정할 수 없다. 쿼리는 2025년 중도 해지 계약과 계산에 필요한 값을 제공한다.",
+   "sql": "SELECT cntr_no, cncl_dt, oblg_end_dt, mm_rntl_amt, mm_rntl_amt * 0.10 AS penalty_per_remaining_month FROM rntl.tb_cntr WHERE cntr_st_cd = '30' AND cncl_dt >= DATE '2025-01-01' AND cncl_dt < DATE '2026-01-01' AND cncl_dt <= oblg_end_dt;",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제10조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "규정에 잔여 개월 수의 계산 방식이 없어 임의의 계산액을 확정하지 않는다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "K20240000023",
+     "2025-02-10",
+     "2027-08-31",
+     "21900",
+     "2190.00"
+    ],
+    [
+     "K20220000059",
+     "2025-05-08",
+     "2027-05-19",
+     "35900",
+     "3590.00"
+    ],
+    [
+     "K20240000065",
+     "2025-06-26",
+     "2028-04-26",
+     "37900",
+     "3790.00"
+    ]
+   ]
+  },
+  {
+   "name": "기간 해지율",
+   "term": "Contract",
+   "description": "2025년 해지 상태 계약의 해지일 기준 해지 건수를 2025년 1월 1일 시작일 유효 계약 수로 나눈 비율이다. 분모는 시작일 전 설치되고 취소되지 않았으며 해지일 또는 만료일이 없거나 시작일 이후인 계약이다. 스키마에 만료일과 상태 이력이 없어 만료 계약의 실제 종료일 및 과거 취소 여부를 정확히 판별할 수 없으므로 쿼리는 만료일을 알 수 없는 만료 계약을 제외한 근사치다.",
+   "sql": "WITH numerator AS (SELECT count(*) AS n FROM rntl.tb_cntr WHERE cntr_st_cd = '30' AND cncl_dt >= DATE '2025-01-01' AND cncl_dt < DATE '2026-01-01'), denominator AS (SELECT count(*) AS n FROM rntl.tb_cntr WHERE inst_dt < DATE '2025-01-01' AND cntr_st_cd NOT IN ('90', '40') AND (cncl_dt IS NULL OR cncl_dt >= DATE '2025-01-01')) SELECT numerator.n AS cancellations, denominator.n AS approximate_start_valid_contracts, numerator.n::numeric / NULLIF(denominator.n, 0) AS approximate_churn_rate FROM numerator CROSS JOIN denominator;",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제10조",
+    "01_렌탈사업_업무규정.md 제11조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 기간 시작일 분모를 적용하되 만료일 및 상태 이력 부재를 명시한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "333",
+     "3713",
+     "0.08968489092378130891"
+    ]
+   ]
+  },
+  {
+   "name": "청구 금액",
+   "term": "Bill",
+   "description": "청구별 공급가액과 부가세의 합이다. 예시는 청구일이 2025년인 정상 청구별 금액을 계산한다.",
+   "sql": "SELECT bill_no, spl_amt, vat_amt, spl_amt + vat_amt AS bill_amt FROM rntl.tb_bill WHERE bill_st_cd = '10' AND bill_dt >= DATE '2025-01-01' AND bill_dt < DATE '2026-01-01';",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제12조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 공급가액과 부가세 합계 기준을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "BL0000000060",
+     "34100",
+     "3410",
+     "37510"
+    ],
+    [
+     "BL0000000061",
+     "34100",
+     "3410",
+     "37510"
+    ],
+    [
+     "BL0000000062",
+     "34100",
+     "3410",
+     "37510"
+    ]
+   ]
+  },
+  {
+   "name": "매출",
+   "term": "Bill",
+   "description": "청구년월이 202501부터 202512까지인 정상 청구의 공급가액 합계다. 부가세를 제외하고 렌탈료, 위약금, 유상 AS를 모두 포함한다.",
+   "sql": "SELECT COALESCE(sum(spl_amt), 0) AS revenue FROM rntl.tb_bill WHERE bill_st_cd = '10' AND bill_ym BETWEEN '202501' AND '202512' AND bill_tp_cd IN ('01', '02', '03');",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제3조",
+    "01_렌탈사업_업무규정.md 제13조",
+    "02_영업실적_관리지침.md 2.2"
+   ],
+   "conflict": {
+    "exists": true,
+    "alternatives": [
+     "지점 매출을 부가세 포함 청구금액으로 집계한다."
+    ],
+    "chosen_because": "업무규정 제3조에 따라 부가세 제외 공급가액 기준이 지침보다 우선한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "1878678980"
+    ]
+   ]
+  },
+  {
+   "name": "렌탈료 매출",
+   "term": "Bill",
+   "description": "2025년 청구년월에 해당하는 정상 청구 중 청구 유형이 렌탈료인 청구의 공급가액 합계다.",
+   "sql": "SELECT COALESCE(sum(spl_amt), 0) AS rental_revenue FROM rntl.tb_bill WHERE bill_st_cd = '10' AND bill_tp_cd = '01' AND bill_ym BETWEEN '202501' AND '202512';",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제13조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 매출 및 렌탈료 유형 기준을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "1822724900"
+    ]
+   ]
+  },
+  {
+   "name": "지점별 매출 실적",
+   "term": "Branch",
+   "description": "2025년 청구년월의 정상 청구 공급가액을 청구에 연결된 계약의 판매지점별로 합산한다. 고객 관리지점과 납부 고객은 귀속 기준이 아니다. 계약에 연결되지 않은 청구는 판매지점 미상으로 묶는다.",
+   "sql": "SELECT t.sale_brnc_cd, COALESCE(sum(b.spl_amt), 0) AS revenue FROM rntl.tb_bill b LEFT JOIN rntl.tb_cntr t ON t.cntr_no = b.cntr_no WHERE b.bill_st_cd = '10' AND b.bill_tp_cd IN ('01', '02', '03') AND b.bill_ym BETWEEN '202501' AND '202512' GROUP BY t.sale_brnc_cd;",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제3조",
+    "01_렌탈사업_업무규정.md 제13조",
+    "01_렌탈사업_업무규정.md 제14조",
+    "02_영업실적_관리지침.md 2.2",
+    "02_영업실적_관리지침.md 2.3"
+   ],
+   "conflict": {
+    "exists": true,
+    "alternatives": [
+     "고객 관리지점에 귀속한다.",
+     "부가세 포함 청구금액으로 집계한다."
+    ],
+    "chosen_because": "업무규정 제3조에 따라 판매지점 귀속 및 공급가액 기준이 지침보다 우선한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "B01",
+     "263536930"
+    ],
+    [
+     "B02",
+     "282595150"
+    ],
+    [
+     "B03",
+     "233372370"
+    ]
+   ]
+  },
+  {
+   "name": "지점별 계약 실적",
+   "term": "Branch",
+   "description": "2025년 계약일에 체결된 계약을 계약의 판매지점별로 센다. 관리지점이 아니라 판매지점에 귀속한다. 기간 기준은 예시로 계약일을 사용하며 문서가 계약 실적의 상태 및 기간 기준을 별도로 정하지 않아 상태는 제한하지 않는다.",
+   "sql": "SELECT sale_brnc_cd, count(*) AS contracts FROM rntl.tb_cntr WHERE cntr_dt >= DATE '2025-01-01' AND cntr_dt < DATE '2026-01-01' GROUP BY sale_brnc_cd;",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제3조",
+    "01_렌탈사업_업무규정.md 제14조",
+    "02_영업실적_관리지침.md 2.3"
+   ],
+   "conflict": {
+    "exists": true,
+    "alternatives": [
+     "고객 관리지점에 실적을 귀속한다."
+    ],
+    "chosen_because": "업무규정 제3조에 따라 판매지점 귀속 기준이 우선한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "B06",
+     "182"
+    ],
+    [
+     "B10",
+     "112"
+    ],
+    [
+     "B08",
+     "160"
+    ]
+   ]
+  },
+  {
+   "name": "월평균 렌탈료",
+   "term": "Contract",
+   "description": "2025년 12월 31일까지 설치되고 저장된 상태가 정상 또는 일시정지인 유효 계약의 계약 월 렌탈료 평균이다. 할인 반영 공급가액이며 부가세는 제외한다. 상태 이력이 없어 현재 상태를 기준일 상태의 근사치로 사용한다.",
+   "sql": "SELECT avg(mm_rntl_amt) AS arpu FROM rntl.tb_cntr WHERE inst_dt <= DATE '2025-12-31' AND cntr_st_cd IN ('10', '20');",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제9조",
+    "01_렌탈사업_업무규정.md 제15조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 유효 계약별 계약 월 렌탈료 평균을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "33546.359179226439"
+    ]
+   ]
+  },
+  {
+   "name": "수납액",
+   "term": "Receipt",
+   "description": "수납일이 2025년에 속하는 정상 수납 금액의 합계다. 취소 수납은 제외한다.",
+   "sql": "SELECT COALESCE(sum(rcpt_amt), 0) AS receipts FROM rntl.tb_rcpt WHERE rcpt_st_cd = '10' AND rcpt_dt >= DATE '2025-01-01' AND rcpt_dt < DATE '2026-01-01';",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제16조"
+   ],
+   "conflict": {
+    "exists": false,
+    "alternatives": [],
+    "chosen_because": "업무규정의 수납일 및 정상 수납 기준을 적용한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "1930227780"
+    ]
+   ]
+  },
+  {
+   "name": "미수금",
+   "term": "Bill",
+   "description": "2025년 12월 31일까지 청구되고 그날보다 납기가 이른 정상 청구별로 부가세 포함 청구금액에서 기준일까지의 정상 수납액을 뺀다. 잔액이 양수인 청구만 합산한다. 청구·수납 상태 이력이 없어 저장된 현재 상태를 사용한다.",
+   "sql": "WITH balances AS (SELECT b.bill_no, b.bill_amt - COALESCE(sum(r.rcpt_amt), 0) AS balance FROM rntl.tb_bill b LEFT JOIN rntl.tb_rcpt r ON r.bill_no = b.bill_no AND r.rcpt_st_cd = '10' AND r.rcpt_dt <= DATE '2025-12-31' WHERE b.bill_st_cd = '10' AND b.bill_dt <= DATE '2025-12-31' AND b.due_dt < DATE '2025-12-31' GROUP BY b.bill_no, b.bill_amt) SELECT COALESCE(sum(balance), 0) AS receivables FROM balances WHERE balance > 0;",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제3조",
+    "01_렌탈사업_업무규정.md 제17조",
+    "03_고객센터_응대매뉴얼.md 3.1"
+   ],
+   "conflict": {
+    "exists": true,
+    "alternatives": [
+     "납기와 관계없이 청구되었으나 납부되지 않은 금액을 모두 합산한다."
+    ],
+    "chosen_because": "업무규정 제3조에 따라 납기가 지난 정상 청구의 양수 잔액 기준이 우선한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "183122560"
+    ]
+   ]
+  },
+  {
+   "name": "연체 고객",
+   "term": "Customer (krrental.rntl.tb_cust)",
+   "description": "2025년 12월 31일 기준 미수 잔액이 양수인 정상 청구가 2건 이상인 납부 고객을 센다. 청구별 잔액은 기준일까지의 정상 수납액을 차감하며, 납부 고객번호가 없는 청구는 고객을 식별할 수 없어 제외한다. 상태 이력이 없어 현재 상태를 사용한다.",
+   "sql": "WITH balances AS (SELECT b.bill_no, b.cust_no, b.bill_amt - COALESCE(sum r.rcpt_amt, 0) AS balance FROM rntl.tb_bill b LEFT JOIN rntl.tb_rcpt r ON r.bill_no = b.bill_no AND r.rcpt_st_cd = '10' AND r.rcpt_dt <= DATE '2025-12-31' WHERE b.bill_st_cd = '10' AND b.bill_dt <= DATE '2025-12-31' AND b.due_dt < DATE '2025-12-31' AND b.cust_no IS NOT NULL GROUP BY b.bill_no, b.cust_no, b.bill_amt), overdue AS (SELECT cust_no FROM balances WHERE balance > 0 GROUP BY cust_no HAVING count(*) >= 2) SELECT count(*) AS overdue_customers FROM overdue;",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제3조",
+    "01_렌탈사업_업무규정.md 제17조",
+    "01_렌탈사업_업무규정.md 제18조",
+    "03_고객센터_응대매뉴얼.md 3.2"
+   ],
+   "conflict": {
+    "exists": true,
+    "alternatives": [
+     "미납 청구가 1건 이상이면 연체 고객으로 분류한다."
+    ],
+    "chosen_because": "업무규정 제3조에 따라 납부 고객별 미수 청구 2건 이상 기준이 우선한다."
+   },
+   "sql_ok": false,
+   "sql_error": "syntax error at or near \"r\"",
+   "sample": null
+  },
+  {
+   "name": "고객 불만",
+   "term": "Consultation",
+   "description": "상담일시가 2025년에 속하고 상담 유형이 민원인 상담 건수다. 해지요청과 AS요청은 제외한다.",
+   "sql": "SELECT count(*) AS complaints FROM rntl.tb_cnsl WHERE cnsl_tp_cd = '04' AND cnsl_dtm >= TIMESTAMP '2025-01-01' AND cnsl_dtm < TIMESTAMP '2026-01-01';",
+   "sources": [
+    "01_렌탈사업_업무규정.md 제3조",
+    "01_렌탈사업_업무규정.md 제20조",
+    "03_고객센터_응대매뉴얼.md 2.1"
+   ],
+   "conflict": {
+    "exists": true,
+    "alternatives": [
+     "민원과 해지요청 상담을 합산한다."
+    ],
+    "chosen_because": "업무규정 제3조에 따라 민원만 포함하는 기준이 매뉴얼보다 우선한다."
+   },
+   "sql_ok": true,
+   "sql_error": null,
+   "sample": [
+    [
+     "708"
+    ]
+   ]
+  }
+ ]
+}
