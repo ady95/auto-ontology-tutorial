@@ -4,6 +4,7 @@
     python run_controlled.py run --arms A0,A1,A2 --reps 3 --out runs_ch08
     # 2) 채점
     python run_controlled.py grade --out runs_ch08
+    # 다른 질문셋 (12장): --questions ../ch12/questions.json
 
 실험군
   A0 : 질문 + 스키마 덤프 (공식 평가 schema-only와 같은 사용자 프롬프트)
@@ -118,7 +119,7 @@ def is_refusal(text: str) -> bool:
 
 
 def run(args) -> None:
-    questions = json.load(open(os.path.join(HERE, "questions.json"), encoding="utf-8"))
+    questions = json.load(open(args.questions, encoding="utf-8"))
     schema = open(env("SCHEMA_DUMP"), encoding="utf-8").read()
     defs = open(args.defs, encoding="utf-8").read()
     a2 = a2_contexts(args.hits) if "A2" in args.arms else {}
@@ -194,7 +195,7 @@ def strict_match(gold, pred) -> bool:
 
 
 def grade(args) -> None:
-    questions = {q["id"]: q for q in json.load(open(os.path.join(HERE, "questions.json"), encoding="utf-8"))}
+    questions = {q["id"]: q for q in json.load(open(args.questions, encoding="utf-8"))}
     conn = psycopg.connect(target_dsn())
     gold = {qid: execute(conn, q["sql"]) for qid, q in questions.items()}
     graded = []
@@ -278,8 +279,10 @@ def main() -> None:
     r.add_argument("--hits", default=os.path.join(HERE, "a2_hits.json"))
     r.add_argument("--defs", default=os.path.join(HERE, "business_definitions.md"))
     r.add_argument("--out", default="runs_ch08")
+    r.add_argument("--questions", default=os.path.join(HERE, "questions.json"))
     g = sub.add_parser("grade")
     g.add_argument("--out", default="runs_ch08")
+    g.add_argument("--questions", default=os.path.join(HERE, "questions.json"))
     a = ap.parse_args()
     run(a) if a.cmd == "run" else grade(a)
 

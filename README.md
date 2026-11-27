@@ -42,6 +42,7 @@ cp env/auto-ontology.env.example vendor/auto-ontology/.env
 | `experiments/ch07/` | 관계 사용 여부 수정(모델 내보내기·가져오기), 업무 정의 16개의 지표 정의(SqlAttribute) 추가·인증 스크립트 | 7장 |
 | `experiments/ch08/` | 통제 실험(A0 스키마·A1 업무 정의·A2 온톨로지 맥락) 질문 60개·정답 SQL·업무 정의·실행·채점 스크립트 | 8장 |
 | `experiments/ch10/` | Ontop 매핑·SPARQL, dbt MetricFlow 지표 선언, 정답 대조와 변경 시나리오(매출 = 세금 포함) | 10장 |
+| `experiments/ch12/` | 가상 렌탈 회사 DB 생성기(약어 컬럼·한글 주석·FK 미선언·공통코드), 한국어 업무 질문 50개, 업무 정의 16개 | 12장 |
 | `experiments/a4/` | 업무 정의 추가 실험(A4) 자료 | 7·9장 |
 | `vendor/` | 공식 저장소 클론 위치 (git 추적 제외) | — |
 
