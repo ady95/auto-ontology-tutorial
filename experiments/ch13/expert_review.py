@@ -46,9 +46,15 @@ def main(path: str) -> None:
     json.dump(to_seed([it for it in items if it["sql_ok"]]), open("b3_definitions.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     by_name = {it["name"]: it for it in items}
     for fx in FIXES:
-        it = by_name[fx["name"]]
+        it = by_name.get(fx["name"])
         for a, b in fx.get("sql_replace", []):
-            assert a in it["sql"], (fx["name"], a)
+            if it is None or a not in it["sql"]:
+                raise SystemExit(
+                    f"수정 대상을 찾지 못했습니다: {fx['name']} / {a!r}\n"
+                    "FIXES는 runs_extract/extracted_r1.json(이 책의 1회차)에 맞춰 적혀 있습니다. "
+                    "다른 추출 결과는 13-3의 절차로 검증해 FIXES를 고쳐 쓰세요. "
+                    "b3_definitions.json은 이미 만들어졌습니다."
+                )
             it["sql"] = it["sql"].replace(a, b)
         if "description" in fx:
             it["description"] = fx["description"]
