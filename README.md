@@ -48,9 +48,11 @@ cp env/auto-ontology.env.example vendor/auto-ontology/.env
 | `experiments/a4/` | 업무 정의 추가 실험(A4) 자료 | 7·9장 |
 | `vendor/` | 공식 저장소 클론 위치 (git 추적 제외) | — |
 
-나머지 장의 실습 폴더는 집필 진행에 따라 추가됩니다.
-
 ## 주의
 
 - `.env` 파일과 API 키는 절대 커밋하지 마세요. `.gitignore`에 등록돼 있습니다.
 - 실제 기업 데이터로 실습할 때는 비식별화, 읽기 전용 계정, 외부 LLM 전송 범위를 먼저 점검하세요.
+
+## 라이선스
+
+이 저장소의 코드와 자료는 [MIT 라이선스](LICENSE)로 배포합니다. `vendor/`에 받는 NVIDIA 공식 저장소(auto-ontology, auto-ontology-eval)와 그 안의 WWI 데이터는 이 저장소에 포함되지 않으며, 각 저장소의 라이선스를 따릅니다.
