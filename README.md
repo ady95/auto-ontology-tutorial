@@ -2,6 +2,10 @@
 
 위키독스 도서 「NVIDIA Auto Ontology 따라하기 — 기존 온톨로지 기술과의 비교부터 실제 기업 DB 기반 AI 데이터 분석·정확도 검증까지」의 예제 코드 저장소입니다.
 
+<p align="center">
+  <a href="https://wikidocs.net/book/22315"><img src="assets/book-cover.png" alt="NVIDIA Auto Ontology 따라하기 표지" width="300"></a>
+</p>
+
 - 책: https://wikidocs.net/book/22315
 
 ## 기준 버전
@@ -16,7 +20,7 @@
 ## 준비물
 
 - Docker, Docker Compose
-- [uv](https://docs.astral.sh/uv/) (Python 3.12 이상을 자동으로 받아 씁니다)
+- [uv](https://docs.astral.sh/uv/) (Python을 자동으로 받아 씁니다. 9장 공식 평가 저장소는 Python 3.13이 필요합니다)
 - NVIDIA API 키 (https://build.nvidia.com 에서 발급, `nvapi-`로 시작)
 - NVIDIA GPU는 필요하지 않습니다
 
