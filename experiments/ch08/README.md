@@ -24,11 +24,11 @@ docker exec -w /app -e PYTHONPATH=/app auto-ontology \
 docker cp auto-ontology:/tmp/a2_hits.json .
 
 # 2) 환경 변수
-export CONNECTION_STRINGS=postgresql://postgres:<비밀번호>@localhost:5432/wideworldimporters
-export CATALOG_DSN=postgresql://postgres:<비밀번호>@localhost:5432/auto_ontology
+export CONNECTION_STRINGS='postgresql://postgres:<비밀번호>@localhost:5432/wideworldimporters'
+export CATALOG_DSN='postgresql://postgres:<비밀번호>@localhost:5432/auto_ontology'
 export LLM_BASE_URL=https://integrate.api.nvidia.com/v1
-export LLM_API_KEY=<NVIDIA API 키>
-export LLM_MODEL=<모델 이름>
+export LLM_API_KEY='<NVIDIA API 키>'
+export LLM_MODEL='<모델 이름>'
 export SCHEMA_DUMP=schema_dump.sql   # 공식 평가 schema-only와 같은 스키마 덤프 (아래 명령으로 생성)
 (for f in ../../vendor/auto-ontology-eval/datasets/wideworldimporters/ddl/*.sql; do
    echo "-- $(basename "$f")"; cat "$f"; done) > schema_dump.sql

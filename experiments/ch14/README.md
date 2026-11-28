@@ -21,7 +21,7 @@ AUTO_ONTOLOGY_API_URL=http://localhost:3000 AUTO_ONTOLOGY_MCP_PUBLIC_URL=http://
 자동 시험은 이렇게 합니다. AO_URL은 `.env`의 APP_URL과 같아야 합니다(로그인·토큰 요청의 Origin 검사).
 
 ```bash
-export AO_URL=http://localhost:3000 MCP_URL=http://localhost:3003/mcp AO_EMAIL=<계정> AO_PASSWORD=<비밀번호>
+export AO_URL=http://localhost:3000 MCP_URL=http://localhost:3003/mcp AO_EMAIL='<계정>' AO_PASSWORD='<비밀번호>'
 python mcp_headless_login.py token.json
 python mcp_probe.py token.json tools
 python mcp_probe.py token.json ask ../ch12/questions.json --ids 3,12,27,28,29,33,34,36,39,45 --out ask.jsonl

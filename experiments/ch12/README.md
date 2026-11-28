@@ -43,9 +43,9 @@ docker exec -w /app -e PYTHONPATH=/app auto-ontology \
 docker cp auto-ontology:/tmp/a2_hits.json .
 
 # 생성과 채점
-export CONNECTION_STRINGS=postgresql://postgres:<비밀번호>@localhost:5432/krrental
-export CATALOG_DSN=postgresql://postgres:<비밀번호>@localhost:5432/auto_ontology
-export LLM_BASE_URL=https://integrate.api.nvidia.com/v1 LLM_API_KEY=<NVIDIA API 키> LLM_MODEL=<모델 이름>
+export CONNECTION_STRINGS='postgresql://postgres:<비밀번호>@localhost:5432/krrental'
+export CATALOG_DSN='postgresql://postgres:<비밀번호>@localhost:5432/auto_ontology'
+export LLM_BASE_URL=https://integrate.api.nvidia.com/v1 LLM_API_KEY='<NVIDIA API 키>' LLM_MODEL='<모델 이름>'
 export SCHEMA_DUMP=schema_dump.sql
 python ../ch08/run_controlled.py run --arms A0,A1,A2 --reps 3 --questions questions.json \
     --defs business_definitions.md --hits a2_hits.json --out runs

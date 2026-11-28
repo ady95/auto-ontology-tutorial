@@ -24,7 +24,7 @@ cp wwi.properties.example wwi.properties          # 비밀번호 입력
 docker run -d --name ontop-wwi --network host -v $PWD:/w -v $PWD/jdbc:/opt/ontop/jdbc \
     ontop/ontop:5.3.0 ontop endpoint -m /w/wwi.obda -t /w/wwi.ttl -p /w/wwi.properties --port 8080 --dev
 ONTOP=http://localhost:8080 bash run_queries.sh
-cd .. && WWI_DSN=postgresql://postgres:<비밀번호>@localhost:5432/wideworldimporters python compare.py ontop/out
+cd .. && WWI_DSN='postgresql://postgres:<비밀번호>@localhost:5432/wideworldimporters' python compare.py ontop/out
 ```
 
 `--dev`를 빼면 SPARQL→SQL 변환을 보여 주는 `/ontop/reformulate`가 404를 돌려줍니다.
@@ -35,7 +35,7 @@ cd .. && WWI_DSN=postgresql://postgres:<비밀번호>@localhost:5432/wideworldim
 cd metricflow
 python3 -m venv .venv-mf && . .venv-mf/bin/activate
 pip install "dbt-metricflow[dbt-postgres]"
-export DBT_PROFILES_DIR=$PWD WWI_PASSWORD=<비밀번호>     # 포트가 다르면 WWI_PORT
+export DBT_PROFILES_DIR=$PWD WWI_PASSWORD='<비밀번호>'     # 포트가 다르면 WWI_PORT
 dbt run
 bash queries/run_queries.sh
 cd .. && python compare.py metricflow/out
@@ -56,6 +56,6 @@ Auto Ontology에서는 API로 고치지 말고(원본 DB가 둘 이상이면 정
 
 ```bash
 python ../ch07/seed_definitions.py change/revenue_c1.json --delete
-python ../ch07/edit_join_paths.py <WWI id> --column lasteditedby --dry-run    # model_before.yaml 내보내기
+python ../ch07/edit_join_paths.py "<WWI id>" --column lasteditedby --dry-run    # model_before.yaml 내보내기
 python ../ch07/seed_definitions.py change/revenue_c1.json --via-import model_before.yaml
 ```

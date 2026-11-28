@@ -12,10 +12,10 @@
 ## 1) 추출 (13-1)
 
 ```bash
-export CONNECTION_STRINGS=postgresql://postgres:<비밀번호>@localhost:5432/krrental
-export CATALOG_DSN=postgresql://postgres:<비밀번호>@localhost:5432/auto_ontology
+export CONNECTION_STRINGS='postgresql://postgres:<비밀번호>@localhost:5432/krrental'
+export CATALOG_DSN='postgresql://postgres:<비밀번호>@localhost:5432/auto_ontology'
 export SCHEMA_DUMP=../ch12/schema_dump.sql
-export LLM_BASE_URL=https://integrate.api.nvidia.com/v1 LLM_API_KEY=<NVIDIA API 키> LLM_MODEL=<모델 이름>
+export LLM_BASE_URL=https://integrate.api.nvidia.com/v1 LLM_API_KEY='<NVIDIA API 키>' LLM_MODEL='<모델 이름>'
 python extract_rules.py docs/ --out my_extracted.json   # 보관된 runs_extract/ 파일을 덮어쓰지 않도록 새 이름으로
 ```
 
@@ -26,7 +26,7 @@ python expert_review.py runs_extract/extracted_r1.json     # b3_definitions.json
 # 직접 추출한 my_extracted.json을 넣으면 B3만 만들어집니다. B3E의 수정(FIXES)은 보관된 1회차에 맞춘 것이라
 # 13-3의 검증 절차로 고칠 곳을 찾아 FIXES를 고쳐 써야 합니다.
 
-export AUTO_ONTOLOGY_URL=http://localhost:3000 AUTO_ONTOLOGY_API_TOKEN=<API 토큰>
+export AUTO_ONTOLOGY_URL=http://localhost:3000 AUTO_ONTOLOGY_API_TOKEN='<API 토큰>'
 curl -s -X POST -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" -H "Content-Type: application/json" \
      -d '{"databases": ["<krrental의 카탈로그 DB id>"]}' $AUTO_ONTOLOGY_URL/api/model/export -o model_krrental.yaml
 python ../ch07/seed_definitions.py b3_definitions.json --via-import model_krrental.yaml    # B3

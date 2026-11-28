@@ -14,7 +14,7 @@
 
 ```bash
 export AUTO_ONTOLOGY_URL=http://localhost:3000
-export AUTO_ONTOLOGY_API_TOKEN=<웹 UI 사용자 메뉴 → API Tokens에서 만든 토큰>
+export AUTO_ONTOLOGY_API_TOKEN='<웹 UI 사용자 메뉴 → API Tokens에서 만든 토큰>'
 pip install pyyaml        # edit_join_paths.py, seed_definitions.py --via-import에 필요
 ```
 
@@ -30,7 +30,7 @@ docker exec postgres pg_dump -U postgres -Fc auto_ontology > auto_ontology_befor
 
 ```bash
 curl -X PATCH -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" -H "Content-Type: application/json" \
-     -d '{"description": "..."}' $AUTO_ONTOLOGY_URL/api/nodes/<컬럼 id>
+     -d '{"description": "..."}' "$AUTO_ONTOLOGY_URL/api/nodes/<컬럼 id>"
 ```
 
 ## 7-1 관계 수정
@@ -41,8 +41,8 @@ curl -X PATCH -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" -H "Content-Type: applica
 # 카탈로그 DB id 확인
 docker exec postgres psql -U postgres -d auto_ontology -tAc "select id, name from catalog_database"
 
-python edit_join_paths.py <WWI id> --column lasteditedby --dry-run
-python edit_join_paths.py <WWI id> --column lasteditedby
+python edit_join_paths.py "<WWI id>" --column lasteditedby --dry-run
+python edit_join_paths.py "<WWI id>" --column lasteditedby
 ```
 
 `use_in_join_paths`는 에이전트에게 주는 조인 경로 힌트에만 쓰입니다. 탐색 화면의 개념 간 경로는 이 값을 보지 않습니다.
@@ -61,7 +61,7 @@ python seed_definitions.py business_definitions_v2.json --md defs.md
 
 ```bash
 python seed_definitions.py business_definitions_v2.json --delete
-python edit_join_paths.py <WWI id> --column lasteditedby --dry-run   # model_before.yaml 내보내기용
+python edit_join_paths.py "<WWI id>" --column lasteditedby --dry-run   # model_before.yaml 내보내기용
 python seed_definitions.py business_definitions_v2.json --via-import model_before.yaml
 ```
 
