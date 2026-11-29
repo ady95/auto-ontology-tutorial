@@ -1,0 +1,30 @@
+{
+  "name": "NVIDIA Auto Ontology 따라하기",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": true,
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "pipx install uv && bash .devcontainer/show_app_url.sh",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Auto Ontology 웹 화면", "onAutoForward": "notify" },
+    "3001": { "label": "백엔드 (열지 않음)", "onAutoForward": "ignore" },
+    "3002": { "label": "수집 서비스 (열지 않음)", "onAutoForward": "ignore" },
+    "5432": { "label": "PostgreSQL", "onAutoForward": "ignore" },
+    "5050": { "label": "pgAdmin", "onAutoForward": "silent" }
+  },
+  "secrets": {
+    "NVIDIA_API_KEY": {
+      "description": "build.nvidia.com에서 발급한 NVIDIA API 키(nvapi-로 시작). 4-2에서 .env의 모델 키 항목에 넣습니다.",
+      "documentationUrl": "https://build.nvidia.com"
+    }
+  }
+}
