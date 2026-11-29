@@ -24,6 +24,8 @@
 - NVIDIA API 키 (https://build.nvidia.com 에서 발급, `nvapi-`로 시작)
 - NVIDIA GPU는 필요하지 않습니다
 
+내 컴퓨터에 Docker를 설치하지 않고 브라우저에서 실습하려면 GitHub Codespaces를 쓸 수 있습니다. [.devcontainer/README.md](.devcontainer/README.md)를 참고하세요.
+
 ## 빠른 시작
 
 ```bash
