@@ -12,6 +12,7 @@ FIXES는 전문가가 추출 결과를 DB에 대조하며 찾은 문제와 고�
 from __future__ import annotations
 
 import json
+import os
 import sys
 
 FIXES = [
@@ -49,11 +50,16 @@ def main(path: str) -> None:
         it = by_name.get(fx["name"])
         for a, b in fx.get("sql_replace", []):
             if it is None or a not in it["sql"]:
+                # 이전 실행의 B3E가 남아 있으면 이번 입력의 결과로 오인하기 쉬우므로 지운다.
+                stale = os.path.exists("b3e_definitions.json")
+                if stale:
+                    os.remove("b3e_definitions.json")
                 raise SystemExit(
                     f"수정 대상을 찾지 못했습니다: {fx['name']} / {a!r}\n"
                     "FIXES는 runs_extract/extracted_r1.json(이 책의 1회차)에 맞춰 적혀 있습니다. "
                     "다른 추출 결과는 13-3의 절차로 검증해 FIXES를 고쳐 쓰세요. "
-                    "b3_definitions.json은 이미 만들어졌습니다."
+                    "b3_definitions.json은 이번 입력으로 만들어졌고, b3e_definitions.json은 만들지 않았습니다."
+                    + (" 이전 실행에서 남은 b3e_definitions.json은 섞이지 않도록 지웠습니다." if stale else "")
                 )
             it["sql"] = it["sql"].replace(a, b)
         if "description" in fx:
