@@ -27,6 +27,21 @@ bash .devcontainer/show_app_url.sh
 
 웹 화면은 VS Code 아래쪽 **포트** 탭에서 3000번의 주소를 눌러 엽니다. 포트는 기본으로 **비공개**라 내 GitHub 계정으로만 열립니다. 공개로 바꾸지 마세요.
 
+## 터미널에서 API를 부를 때는 localhost
+
+브라우저와 달리 **터미널의 curl·스크립트는 `http://localhost:3000`으로** 부릅니다. 비공개 포트의 전달 주소는 GitHub 로그인을 거쳐야 해서, 터미널에서 부르면 302(로그인 페이지로 이동)만 돌아옵니다. 책에서 `AUTO_ONTOLOGY_URL`(4-3)이나 `AO_URL`을 "APP_URL과 같은 주소"로 두라고 한 곳은 Codespaces에서는 모두 `http://localhost:3000`으로 바꿉니다.
+
+```bash
+export AUTO_ONTOLOGY_URL=http://localhost:3000
+```
+
+정리하면 이렇습니다.
+
+| 어디서 | 주소 |
+|---|---|
+| 브라우저(웹 화면, 로그인) | 전달 주소 (`.env`의 `APP_URL`과 같게) |
+| 터미널(curl, 예제 스크립트) | `http://localhost:3000` |
+
 ## 끝낸 뒤
 
 - 쓰지 않으면 30분 뒤(기본값) 자동으로 멈추지만, 멈춘 Codespace도 저장 공간 사용량을 씁니다.

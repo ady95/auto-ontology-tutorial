@@ -52,10 +52,10 @@ python change/make_c1.py
 python compare.py ontop/out change/questions_c1.json
 ```
 
-Auto Ontology에서는 API로 고치지 말고(원본 DB가 둘 이상이면 정의가 검색에서 빠짐) 삭제 후 가져오기로 넣습니다.
+Auto Ontology에서는 API로 고치지 말고(원본 DB가 둘 이상이면 정의가 검색에서 빠짐) 삭제 후 가져오기로 넣습니다. `WWI_ID`는 7장 README의 "준비"에서 조회한 카탈로그 DB id입니다.
 
 ```bash
-python ../ch07/seed_definitions.py change/revenue_c1.json --delete
-python ../ch07/edit_join_paths.py "<WWI id>" --column lasteditedby --dry-run    # model_before.yaml 내보내기
+python ../ch07/seed_definitions.py change/revenue_c1.json --db "$WWI_ID" --delete
+python ../ch07/edit_join_paths.py "$WWI_ID" --column lasteditedby --dry-run    # model_before.yaml 내보내기
 python ../ch07/seed_definitions.py change/revenue_c1.json --via-import model_before.yaml
 ```

@@ -6,7 +6,7 @@
 | 파일 | 내용 |
 |---|---|
 | `edit_join_paths.py` | 의미 관계(semantic FK)의 조인 경로 사용 여부를 모델 내보내기 → YAML 수정 → 가져오기로 바꿉니다 (7-1) |
-| `business_definitions_v2.json` | 업무 정의 16개. 이름, 연결할 개념(term), 설명, 예시 SQL (7-2) |
+| `business_definitions_v2.json` | 업무 정의 16개. 이름, 연결할 테이블(table), 설명, 예시 SQL (7-2) |
 | `business_definitions_v2.md` | 같은 문장으로 만든 A1용 업무 정의 문서 (8장 실행기에 `--defs`로 넘김) |
 | `seed_definitions.py` | 정의를 지표 정의로 추가·인증·삭제합니다 (7-2, 7-3) |
 
@@ -15,10 +15,16 @@
 ```bash
 export AUTO_ONTOLOGY_URL=http://localhost:3000
 export AUTO_ONTOLOGY_API_TOKEN='<웹 UI 사용자 메뉴 → API Tokens에서 만든 토큰>'
-pip install pyyaml        # edit_join_paths.py, seed_definitions.py --via-import에 필요
+pip install pyyaml        # edit_join_paths.py, seed_definitions.py에 필요
+
+# 카탈로그 DB id 확인 (7-1 관계 수정, 7-2, 7-3에서 씀)
+docker exec postgres psql -U postgres -d auto_ontology -tAc "select id, name from catalog_database"
+WWI_ID='<위 결과에서 wideworldimporters의 id>'
 ```
 
-수정 전에 카탈로그 DB를 백업해 두세요. 의미 색인(벡터 저장소)도 같은 DB의 `vdb` 스키마에 있어서 한 번에 백업됩니다.
+Codespaces에서는 터미널의 `AUTO_ONTOLOGY_URL`을 전달 주소가 아니라 `http://localhost:3000`으로 둡니다.
+
+수정 전에 카탈로그 DB를 백업해 두세요. `vendor/auto-ontology` 폴더에서 실행하면 7-1 복원 명령과 위치가 맞습니다. 의미 색인(벡터 저장소)도 같은 DB의 `vdb` 스키마에 있어서 한 번에 백업됩니다.
 
 ```bash
 docker exec postgres pg_dump -U postgres -Fc auto_ontology > auto_ontology_before_ch07.dump
@@ -38,11 +44,8 @@ curl -X PATCH -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" -H "Content-Type: applica
 의미 관계를 고치는 API와 화면이 없어서 모델 YAML을 내보내 고친 뒤 다시 가져옵니다.
 
 ```bash
-# 카탈로그 DB id 확인
-docker exec postgres psql -U postgres -d auto_ontology -tAc "select id, name from catalog_database"
-
-python edit_join_paths.py "<WWI id>" --column lasteditedby --dry-run
-python edit_join_paths.py "<WWI id>" --column lasteditedby
+python edit_join_paths.py "$WWI_ID" --column lasteditedby --dry-run
+python edit_join_paths.py "$WWI_ID" --column lasteditedby
 ```
 
 `use_in_join_paths`는 에이전트에게 주는 조인 경로 힌트에만 쓰입니다. 탐색 화면의 개념 간 경로는 이 값을 보지 않습니다.
@@ -52,23 +55,25 @@ python edit_join_paths.py "<WWI id>" --column lasteditedby
 ## 7-2 지표 정의 추가
 
 ```bash
-python seed_definitions.py business_definitions_v2.json            # API로 추가
+python seed_definitions.py business_definitions_v2.json --db "$WWI_ID"   # API로 추가
 python seed_definitions.py business_definitions_v2.json --md defs.md
 ```
+
+정의는 개념 이름이 아니라 테이블(`"table": "sales.invoicelines"`)로 붙일 곳을 지정합니다. 개념 이름은 LLM이 지어서 실행마다 달라질 수 있고, Chinook처럼 다른 DB에 같은 이름(Customer, Invoice)이 있을 수 있기 때문입니다. 스크립트는 `--db`로 지정한 DB 안에서만 개념을 찾고, 하나라도 붙이지 못하면 `FAIL` 줄을 출력하고 종료 코드 1로 끝납니다. 이름으로 지정하는 `"term"`도 받지만, 같은 이름이 여러 개면 실패로 처리합니다.
 
 **원본 DB를 두 개 이상 연결했다면** API로 만든 지표 정의는 의미 색인에 DB 이름이 비어 저장되고, 에이전트 검색에서 빠집니다.
 이때는 API로 만든 것을 지우고 모델 가져오기로 넣습니다. 가져오기는 연결된 개념의 DB 이름을 함께 기록합니다.
 
 ```bash
-python seed_definitions.py business_definitions_v2.json --delete
-python edit_join_paths.py "<WWI id>" --column lasteditedby --dry-run   # model_before.yaml 내보내기용
+python seed_definitions.py business_definitions_v2.json --db "$WWI_ID" --delete
+python edit_join_paths.py "$WWI_ID" --column lasteditedby --dry-run   # model_before.yaml 내보내기용
 python seed_definitions.py business_definitions_v2.json --via-import model_before.yaml
 ```
 
 ## 7-3 인증
 
 ```bash
-python seed_definitions.py business_definitions_v2.json --certify
+python seed_definitions.py business_definitions_v2.json --db "$WWI_ID" --certify
 ```
 
 인증 표시(`certified`)는 화면 배지와 조회 필터에만 쓰이고 검색 순위에는 영향이 없습니다.

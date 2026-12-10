@@ -1,5 +1,5 @@
 [
-  {"name": "Revenue", "term": "Invoice Line",
+  {"name": "Revenue", "table": "sales.invoicelines",
    "description": "Revenue is invoiced sales including tax: SUM(sales.invoicelines.extendedprice), dated by sales.invoices.invoicedate. Orders that were not invoiced are not revenue.",
    "sql": "SELECT SUM(il.extendedprice) AS revenue FROM sales.invoices i JOIN sales.invoicelines il ON il.invoiceid = i.invoiceid"}
 ]
