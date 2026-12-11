@@ -56,6 +56,5 @@ Auto Ontology에서는 API로 고치지 말고(원본 DB가 둘 이상이면 정
 
 ```bash
 python ../ch07/seed_definitions.py change/revenue_c1.json --db "$WWI_ID" --delete
-python ../ch07/edit_join_paths.py "$WWI_ID" --column lasteditedby --dry-run    # model_before.yaml 내보내기
-python ../ch07/seed_definitions.py change/revenue_c1.json --via-import model_before.yaml
+python ../ch07/seed_definitions.py change/revenue_c1.json --db "$WWI_ID" --via-import   # 직전에 새로 내보내 씀
 ```

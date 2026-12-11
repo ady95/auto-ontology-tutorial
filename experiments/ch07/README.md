@@ -66,8 +66,7 @@ python seed_definitions.py business_definitions_v2.json --md defs.md
 
 ```bash
 python seed_definitions.py business_definitions_v2.json --db "$WWI_ID" --delete
-python edit_join_paths.py "$WWI_ID" --column lasteditedby --dry-run   # model_before.yaml 내보내기용
-python seed_definitions.py business_definitions_v2.json --via-import model_before.yaml
+python seed_definitions.py business_definitions_v2.json --db "$WWI_ID" --via-import   # 직전에 새로 내보내 씀
 ```
 
 ## 7-3 인증

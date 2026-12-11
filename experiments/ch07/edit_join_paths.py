@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 import uuid
 
@@ -45,8 +46,12 @@ def import_model(body: bytes) -> dict:
         BASE + "/api/model/import?replace=false&embed=true", method="POST", data=data,
         headers={"x-api-key": TOKEN, "Content-Type": f"multipart/form-data; boundary={boundary}"},
     )
-    with urllib.request.urlopen(req, timeout=600) as r:
-        return json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        # 409: 다른 id로 같은 이름 항목이 있음, 422: 모델 검증 실패, 503: 다른 가져오기가 진행 중
+        sys.exit(f"가져오기 실패 HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:500]}")
 
 
 def column_names(data_layer) -> dict[str, tuple[str, str]]:

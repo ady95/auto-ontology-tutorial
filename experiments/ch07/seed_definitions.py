@@ -6,7 +6,7 @@
     python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id>            # API로 추가
     python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id> --certify  # 인증 표시
     python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id> --delete   # 삭제
-    python seed_definitions.py business_definitions_v2.json --via-import model_before.yaml   # 가져오기로 추가
+    python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id> --via-import  # 가져오기로 추가
     python seed_definitions.py business_definitions_v2.json --md defs.md   # 같은 문장으로 A1용 문서 생성
 
 정의를 붙일 개념은 둘 중 하나로 지정한다.
@@ -17,6 +17,9 @@
 개념은 --db로 지정한 DB(또는 --via-import 파일의 DB) 안에서만 찾는다. --db 없이 이름으로 찾다가
 같은 이름이 여러 개면 고르지 않고 실패로 처리한다. 하나라도 못 붙이면 종료 코드 1로 끝난다.
 SQL은 서버가 카탈로그에 대해 검증한 뒤 저장하고, 저장과 동시에 의미 색인에 임베딩된다.
+
+--via-import는 가져오기 직전에 --db의 모델을 새로 내보내 거기에 정의를 덧붙인다. 예전에 내보낸 파일을
+쓰면(--via-import 파일) 그 뒤에 바꾼 관계 설정(7-1의 use_in_join_paths 등)이 파일 시점으로 되돌아간다.
 같은 이름이 이미 있으면 건너뛴다(실패가 아님).
 """
 
@@ -26,6 +29,7 @@ import argparse
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -111,8 +115,9 @@ def main() -> None:
     ap.add_argument("--md", help="A1용 업무 정의 문서를 같은 문장으로 생성")
     ap.add_argument("--certify", action="store_true", help="추가한 지표 정의를 인증 표시")
     ap.add_argument("--delete", action="store_true", help="같은 이름의 지표 정의를 삭제")
-    ap.add_argument("--via-import", metavar="EXPORTED_YAML",
-                    help="API 대신 모델 가져오기로 추가 (커넥터가 여러 개일 때의 우회, 7-2 참고)")
+    ap.add_argument("--via-import", metavar="EXPORTED_YAML", nargs="?", const="",
+                    help="API 대신 모델 가져오기로 추가 (커넥터가 여러 개일 때의 우회, 7-2 참고). "
+                         "파일을 주지 않으면 --db의 모델을 지금 내보내 쓴다(권장)")
     a = ap.parse_args()
     items = json.load(open(a.definitions, encoding="utf-8"))
 
@@ -128,8 +133,17 @@ def main() -> None:
 
     if not TOKEN:
         sys.exit("AUTO_ONTOLOGY_API_TOKEN is not set")
-    if a.via_import:
-        failed = import_definitions(items, a.via_import)
+    if a.via_import is not None:
+        if a.via_import:
+            import yaml  # PyYAML
+
+            print(f"주의: {a.via_import}를 가져오면 그 파일 이후에 바꾼 관계 설정이 되돌아갑니다")
+            model = yaml.safe_load(open(a.via_import, encoding="utf-8"))
+        elif a.db:
+            model = export_model(a.db)
+        else:
+            sys.exit("--via-import에는 --db <카탈로그 DB id> 또는 내보낸 YAML 파일이 필요합니다")
+        failed = import_definitions(items, model)
     else:
         failed = apply_via_api(items, a)
     if failed:
@@ -175,7 +189,7 @@ def apply_via_api(items: list[dict], a: argparse.Namespace) -> int:
     return failed
 
 
-def import_definitions(items: list[dict], exported_yaml: str) -> int:
+def import_definitions(items: list[dict], doc: dict) -> int:
     """내보낸 모델 YAML에 지표 정의를 덧붙여 replace=false로 가져온다.
 
     가져오기는 지표 정의가 연결된 개념의 DB 이름을 찾아 색인에 함께 기록한다.
@@ -183,7 +197,6 @@ def import_definitions(items: list[dict], exported_yaml: str) -> int:
     """
     import yaml  # PyYAML
 
-    doc = yaml.safe_load(open(exported_yaml, encoding="utf-8"))
     index = TermIndex(doc)
     manual = doc["semantic_layer"].setdefault("sql_attributes", {}).setdefault("manual", [])
     have = {m["name"] for m in manual}
@@ -213,8 +226,21 @@ def import_definitions(items: list[dict], exported_yaml: str) -> int:
     req = urllib.request.Request(BASE + "/api/model/import?replace=false&embed=true", method="POST", data=data,
                                  headers={"x-api-key": TOKEN,
                                           "Content-Type": f"multipart/form-data; boundary={boundary}"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        summary = json.loads(r.read())["summary"]
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                summary = json.loads(r.read())["summary"]
+            break
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")
+            if e.code == 503 and attempt < 2:  # 다른 가져오기가 진행 중
+                print("가져오기가 진행 중이라 5초 뒤 다시 시도합니다")
+                time.sleep(5)
+                continue
+            print(f"FAIL 가져오기 HTTP {e.code}: {body[:500]}")
+            if e.code == 409:
+                print("같은 이름의 지표 정의가 이미 있습니다(다른 DB 포함). --delete로 지우거나 이름을 바꾸세요")
+            return 1
     print("created:", summary["created"], "embeddings:", summary.get("embeddings"))
     return 0
 

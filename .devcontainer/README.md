@@ -29,7 +29,7 @@ bash .devcontainer/show_app_url.sh
 
 ## 터미널에서 API를 부를 때는 localhost
 
-브라우저와 달리 **터미널의 curl·스크립트는 `http://localhost:3000`으로** 부릅니다. 비공개 포트의 전달 주소는 GitHub 로그인을 거쳐야 해서, 터미널에서 부르면 302(로그인 페이지로 이동)만 돌아옵니다. 책에서 `AUTO_ONTOLOGY_URL`(4-3)이나 `AO_URL`을 "APP_URL과 같은 주소"로 두라고 한 곳은 Codespaces에서는 모두 `http://localhost:3000`으로 바꿉니다.
+브라우저와 달리 **터미널의 curl·스크립트는 `http://localhost:3000`으로** 부릅니다. 비공개 포트의 전달 주소는 GitHub 로그인을 거쳐야 해서, 터미널에서 부르면 302(로그인 페이지로 이동)만 돌아옵니다. 책의 `AUTO_ONTOLOGY_URL`(4-3에서 설정, 5장 이후 예제 스크립트가 읽음)은 Codespaces에서 `http://localhost:3000`으로 둡니다. 14-1의 `AO_URL`처럼 로그인(Origin 검사)까지 스크립트로 하는 예제는 Codespaces에서 시험하지 않았습니다.
 
 ```bash
 export AUTO_ONTOLOGY_URL=http://localhost:3000
