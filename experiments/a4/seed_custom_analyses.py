@@ -13,7 +13,10 @@ from __future__ import annotations
 import json
 import sys
 
-from ontology_sql_eval.env import load_env
+try:  # 평가 저장소 7777b82 이후 패키지 이름
+    from auto_ontology_eval.env import load_env
+except ImportError:  # e727e4d(이 책 9장 실측) 패키지 이름
+    from ontology_sql_eval.env import load_env
 
 load_env()
 
