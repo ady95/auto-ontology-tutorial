@@ -5,6 +5,7 @@
     export AUTO_ONTOLOGY_API_TOKEN=auto_ontology_...    # 웹 UI 사용자 메뉴 → API Tokens
     python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id>            # API로 추가
     python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id> --certify  # 인증 표시
+    python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id> --uncertify  # 인증 해제
     python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id> --delete   # 삭제
     python seed_definitions.py business_definitions_v2.json --db <카탈로그 DB id> --via-import  # 가져오기로 추가
     python seed_definitions.py business_definitions_v2.json --md defs.md   # 같은 문장으로 A1용 문서 생성
@@ -114,6 +115,7 @@ def main() -> None:
     ap.add_argument("--db", metavar="DB_ID", help="정의를 붙일 원본 DB의 카탈로그 id (catalog_database.id)")
     ap.add_argument("--md", help="A1용 업무 정의 문서를 같은 문장으로 생성")
     ap.add_argument("--certify", action="store_true", help="추가한 지표 정의를 인증 표시")
+    ap.add_argument("--uncertify", action="store_true", help="지표 정의의 인증 표시를 해제 (7-3 비교 실험)")
     ap.add_argument("--delete", action="store_true", help="같은 이름의 지표 정의를 삭제")
     ap.add_argument("--via-import", metavar="EXPORTED_YAML", nargs="?", const="",
                     help="API 대신 모델 가져오기로 추가 (커넥터가 여러 개일 때의 우회, 7-2 참고). "
@@ -167,14 +169,14 @@ def apply_via_api(items: list[dict], a: argparse.Namespace) -> int:
                 print(f"delete {code}: {it['name']}")
                 failed += code >= 300
             continue
-        if a.certify:
+        if a.certify or a.uncertify:
             row = have.get(it["name"])
             if row is None:
-                print(f"FAIL {it['name']}: 인증할 지표 정의가 없습니다")
+                print(f"FAIL {it['name']}: 인증을 바꿀 지표 정의가 없습니다")
                 failed += 1
                 continue
-            code, _ = call("PATCH", f"/api/sql-attributes/{row['id']}", {"certified": True})
-            print(f"certify {code}: {it['name']}")
+            code, _ = call("PATCH", f"/api/sql-attributes/{row['id']}", {"certified": bool(a.certify)})
+            print(f"{'certify' if a.certify else 'uncertify'} {code}: {it['name']}")
             failed += code >= 300
             continue
         if it["name"] in have:

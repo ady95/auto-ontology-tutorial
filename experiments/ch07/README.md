@@ -75,7 +75,19 @@ python seed_definitions.py business_definitions_v2.json --db "$WWI_ID" --via-imp
 python seed_definitions.py business_definitions_v2.json --db "$WWI_ID" --certify
 ```
 
-인증 표시(`certified`)는 화면 배지와 조회 필터에만 쓰이고 검색 순위에는 영향이 없습니다.
+인증 표시(`certified`)는 검색 순위에는 영향이 없습니다. c96048c에서는 화면 배지와 조회 필터에만 쓰였고, v1.4.0부터는 에이전트가 받는 맥락에서 인증된 지표 정의가 `[certified]` 표시와 함께 앞에 놓입니다.
+
+인증 전후로 에이전트 답을 비교하려면 업무 정의가 걸린 8장 질문 20개를 두 번 보냅니다. 같은 상태에서도 회차마다 결과가 흔들리므로 순서를 바꿔 두 번 이상 재세요.
+
+```bash
+export WWI_DSN='postgresql://postgres:<비밀번호>@localhost:5432/wideworldimporters'
+python3 ../ch05/run_questions.py --dsn "$WWI_DSN" --db wideworldimporters \
+    --questions ../ch08/questions.json --with-definitions --out cert_on.jsonl
+python seed_definitions.py business_definitions_v2.json --db "$WWI_ID" --uncertify
+python3 ../ch05/run_questions.py --dsn "$WWI_DSN" --db wideworldimporters \
+    --questions ../ch08/questions.json --with-definitions --out cert_off.jsonl
+python seed_definitions.py business_definitions_v2.json --db "$WWI_ID" --certify   # 원래대로
+```
 
 ## 효과 측정
 
