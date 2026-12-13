@@ -14,8 +14,10 @@
 
 | 저장소 | 커밋 | 날짜 |
 |---|---|---|
-| [NVIDIA/auto-ontology](https://github.com/NVIDIA/auto-ontology) | `c96048c4aefd7a9355647fec2c2518b1d436a536` | 2026-11-23 |
+| [NVIDIA/auto-ontology](https://github.com/NVIDIA/auto-ontology) | `f6a21107b6da9522f470114262e692e54c0c796a` (v1.4.0) | 2026-12-09 |
 | [NVIDIA/auto-ontology-eval](https://github.com/NVIDIA/auto-ontology-eval) | `e727e4d6e1e198355099de4803590bb3681793a4` | 2026-11-18 |
+
+책은 처음 c96048c(2026-11-23)로 실측했고, 4~7장의 주요 실습은 v1.4.0으로 다시 쟀습니다. 쪽마다 맨 위 배지에 어느 버전으로 잰 결과인지 적혀 있습니다. c96048c로 잰 쪽을 그대로 재현하려면 `AO_COMMIT=c96048c bash scripts/clone_pinned.sh`로 받으세요.
 
 ## 준비물
 
