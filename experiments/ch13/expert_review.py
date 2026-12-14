@@ -5,7 +5,9 @@
                               (모델 가져오기가 SQL을 파싱해 구문 오류가 하나라도 있으면 전체를 거부하므로)
       → b3e_definitions.json  아래 FIXES를 적용한 것 (B3E, 전문가 수정)
 
-두 파일은 7장의 seed_definitions.py --via-import 입력 형식(name, term, description, sql)이다.
+두 파일은 7장의 seed_definitions.py 입력 형식(name, table, description, sql)이다.
+추출 때 LLM은 그 시점의 개념 이름(예: "Customer (krrental.rntl.tb_cust)")을 골랐다. 개념 이름은 생성할 때마다,
+버전마다 달라지므로(v1.4.0에서는 Customer, Branch Office) 개념이 대표하는 테이블로 바꿔 넣는다 (--db 필요).
 FIXES는 전문가가 추출 결과를 DB에 대조하며 찾은 문제와 고친 내용이다 (13-3).
 """
 
@@ -38,8 +40,20 @@ FIXES = [
 ]
 
 
+# 추출 결과의 개념 이름 → 그 개념이 대표하는 krrental 테이블
+TERM_TABLE = {
+    "Bill": "rntl.tb_bill", "Branch": "rntl.tb_brnc", "Consultation": "rntl.tb_cnsl",
+    "Contract": "rntl.tb_cntr", "Customer (krrental.rntl.tb_cust)": "rntl.tb_cust", "Customer": "rntl.tb_cust",
+    "Employee": "rntl.tb_emp", "Product": "rntl.tb_prod", "Receipt": "rntl.tb_rcpt", "Visit": "rntl.tb_vst",
+}
+
+
 def to_seed(items: list[dict]) -> list[dict]:
-    return [{"name": it["name"], "term": it["term"], "description": it["description"], "sql": it["sql"]} for it in items]
+    out = []
+    for it in items:
+        where = {"table": TERM_TABLE[it["term"]]} if it["term"] in TERM_TABLE else {"term": it["term"]}
+        out.append({"name": it["name"], **where, "description": it["description"], "sql": it["sql"]})
+    return out
 
 
 def main(path: str) -> None:

@@ -32,7 +32,7 @@ curl -s -X POST -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" -H "Content-Type: appli
 python ../ch07/seed_definitions.py b3_definitions.json --via-import model_krrental.yaml    # B3
 
 # B3E로 바꾸기: 지우고 다시 가져오기 (가져오기는 이미 있는 정의를 갱신하지 않음)
-python ../ch07/seed_definitions.py b3_definitions.json --delete
+python ../ch07/seed_definitions.py b3_definitions.json --db "<krrental의 카탈로그 DB id>" --delete
 python ../ch07/seed_definitions.py b3e_definitions.json --via-import model_krrental.yaml
 ```
 
