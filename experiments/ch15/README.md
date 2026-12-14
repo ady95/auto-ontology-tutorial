@@ -24,6 +24,23 @@ python regress_report.py runs_base runs_new --arm A2                  # 같은 �
 python regress_report.py runs_base runs_new --arm A2 --fail-on-broken # 깨진 문항이 있으면 종료 코드 1
 ```
 
+15-2의 실측 순서(환경 변수는 `../ch08/README.md`):
+
+```bash
+cd ../ch08
+# 1) 기준선: 정의 16개 상태에서 A2 검색 → 3회 생성 → 원래 정답셋으로 채점
+python run_controlled.py run --arms A2 --reps 3 --workers 2 --hits hits_base.json --out runs_base
+python run_controlled.py grade --out runs_base
+# 2) 변경: 매출 정의를 세금 포함으로 수정(v1.4.0은 SQL을 PUT으로만 바꿀 수 있음, PATCH는 이름·설명·인증만)
+#    → 다시 검색 → 3회 생성 → 바뀐 정답셋(../ch10/change/make_c1.py)으로 채점
+python ../ch10/change/make_c1.py
+python run_controlled.py run --arms A2 --reps 3 --workers 2 --hits hits_new.json --out runs_new
+python run_controlled.py grade --out runs_new --questions ../ch10/change/questions_c1.json
+python ../ch15/regress_report.py runs_base runs_new --arm A2 --fail-on-broken
+```
+
+정의를 바꿀 때는 정답셋도 함께 바꿉니다. 바꾸지 않으면 새 정의대로 맞게 답한 문항이 "깨진 문항"으로 나옵니다.
+
 ## 변경 관리 (15-3)
 
 ```bash

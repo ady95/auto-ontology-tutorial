@@ -377,7 +377,7 @@
   "id": 48,
   "category": "business_rule",
   "question": "What is our revenue from chilled products so far this year? Return one value: revenue.",
-  "sql": "SELECT SUM(il.quantity * il.unitprice) FROM sales.invoices i JOIN sales.invoicelines il ON il.invoiceid = i.invoiceid JOIN warehouse.stockitems si ON si.stockitemid = il.stockitemid WHERE si.ischillerstock = true AND i.invoicedate >= '2016-01-01' AND i.invoicedate <= '2016-05-31'",
+  "sql": "SELECT SUM(il.extendedprice) FROM sales.invoices i JOIN sales.invoicelines il ON il.invoiceid = i.invoiceid JOIN warehouse.stockitems si ON si.stockitemid = il.stockitemid WHERE si.ischillerstock = true AND i.invoicedate >= '2016-01-01' AND i.invoicedate <= '2016-05-31'",
   "definitions": [
    "16",
    "3",
