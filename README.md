@@ -3,10 +3,14 @@
 위키독스 도서 「NVIDIA Auto Ontology 따라하기 — 기존 온톨로지 기술과의 비교부터 실제 기업 DB 기반 AI 데이터 분석·정확도 검증까지」의 예제 코드 저장소입니다.
 
 <p align="center">
-  <a href="https://wikidocs.net/book/22315"><img src="assets/book-cover.png" alt="NVIDIA Auto Ontology 따라하기 표지" width="300"></a>
+  <a href="https://wikidocs.net/book/22315"><img src="assets/book-cover-system-architecture.png" alt="NVIDIA Auto Ontology 따라하기 표지" width="300"></a>
 </p>
 
-- 책: https://wikidocs.net/book/22315
+**책 구매**
+
+- YES24: 준비중
+- 교보문고: 준비중
+- 위키독스: https://wikidocs.net/book/22315
 
 ## 기준 버전
 
